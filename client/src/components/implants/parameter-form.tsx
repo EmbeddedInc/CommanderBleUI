@@ -20,8 +20,6 @@ interface ParameterFormProps {
 
 const formSchema = insertImplantSchema.pick({
   txPower: true,
-  csmaEnabled: true,
-  retries: true,
   batteryLevel: true,
   ecg1Enabled: true,
   ecg1SamplingRate: true,
@@ -46,8 +44,6 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       txPower: -5,
-      csmaEnabled: true,
-      retries: 3,
       batteryLevel: 80,
       ecg1Enabled: true,
       ecg1SamplingRate: 250,
@@ -88,8 +84,6 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
     if (implant) {
       form.reset({
         txPower: implant.txPower,
-        csmaEnabled: implant.csmaEnabled,
-        retries: implant.retries,
         batteryLevel: implant.batteryLevel,
         ecg1Enabled: implant.ecg1Enabled,
         ecg1SamplingRate: implant.ecg1SamplingRate,
@@ -114,8 +108,6 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
     if (implant) {
       form.reset({
         txPower: implant.txPower,
-        csmaEnabled: implant.csmaEnabled,
-        retries: implant.retries,
         batteryLevel: implant.batteryLevel,
         ecg1Enabled: implant.ecg1Enabled,
         ecg1SamplingRate: implant.ecg1SamplingRate,
@@ -407,56 +399,6 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
               </CardContent>
             </Card>
 
-            {/* Communication Settings */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Communication Settings</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="csmaEnabled"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
-                      <div className="space-y-0.5">
-                        <FormLabel>CSMA Enable</FormLabel>
-                        <div className="text-sm text-muted-foreground">
-                          Enable collision avoidance
-                        </div>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          data-testid="switch-csma"
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={form.control}
-                  name="retries"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Retries</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min={0}
-                          max={10}
-                          {...field}
-                          onChange={(e) => field.onChange(parseInt(e.target.value))}
-                          data-testid="input-retries"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </CardContent>
-            </Card>
 
             {/* Action Buttons */}
             <div className="flex space-x-3">
