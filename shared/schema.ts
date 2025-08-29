@@ -109,9 +109,9 @@ export type InsertRssiMeasurement = z.infer<typeof insertRssiMeasurementSchema>;
 // Schedule block type
 export interface ScheduleBlock {
   id: string;
-  startTime: string;
-  duration: number; // in minutes
-  samplingRate: number;
-  txPower: number;
+  startTime: string; // HH:MM format
+  startDate?: string; // YYYY-MM-DD format for calendar placement
+  sessionDuration: number; // in minutes
+  sessionInterval: number; // in minutes (how often sessions repeat)
   name: string;
 }

@@ -1,40 +1,41 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Copy, Download } from "lucide-react";
+import { Copy, Download } from "lucide-react";
 import { type ScheduleBlock } from "@shared/schema";
+import ScheduleEditor from "./schedule-editor";
 
 export default function GlobalSchedule() {
-  const [scheduleBlocks] = useState<ScheduleBlock[]>([
+  const [scheduleBlocks, setScheduleBlocks] = useState<ScheduleBlock[]>([
     {
       id: "1",
       startTime: "08:00",
-      duration: 120, // 2 hours
-      samplingRate: 250,
-      txPower: -5,
-      name: "High Rate",
+      startDate: "2024-08-30",
+      sessionDuration: 30, // 30 minutes per session
+      sessionInterval: 120, // repeat every 2 hours
+      name: "Morning Session",
     },
     {
       id: "2",
-      startTime: "10:00",
-      duration: 360, // 6 hours
-      samplingRate: 125,
-      txPower: -10,
-      name: "Standard",
+      startTime: "14:00",
+      startDate: "2024-08-30",
+      sessionDuration: 45, // 45 minutes per session
+      sessionInterval: 180, // repeat every 3 hours
+      name: "Afternoon Session",
     },
     {
       id: "3",
-      startTime: "16:00",
-      duration: 180, // 3 hours
-      samplingRate: 50,
-      txPower: -10,
-      name: "Low Power",
+      startTime: "20:00",
+      startDate: "2024-08-30",
+      sessionDuration: 60, // 60 minutes per session
+      sessionInterval: 480, // repeat every 8 hours
+      name: "Evening Session",
     },
   ]);
 
-  const getBlockWidth = (duration: number) => {
-    // Map duration to percentage of 24 hours
-    return (duration / (24 * 60)) * 100;
+  const getBlockWidth = (sessionDuration: number) => {
+    // Map session duration to percentage of 24 hours
+    return (sessionDuration / (24 * 60)) * 100;
   };
 
   const getBlockPosition = (startTime: string) => {
@@ -49,10 +50,7 @@ export default function GlobalSchedule() {
         <div className="flex items-center justify-between">
           <CardTitle data-testid="title-timeline-schedule">Timeline Schedule</CardTitle>
           <div className="flex space-x-2">
-            <Button size="sm" data-testid="button-add-block">
-              <Plus className="mr-1 h-4 w-4" />
-              Add Block
-            </Button>
+            <ScheduleEditor onAdd={(block) => setScheduleBlocks([...scheduleBlocks, block])} />
             <Button variant="outline" size="sm" data-testid="button-copy-schedule">
               <Copy className="mr-1 h-4 w-4" />
               Copy
@@ -84,12 +82,12 @@ export default function GlobalSchedule() {
                 className="timeline-block absolute top-2 h-8 rounded text-xs text-white p-1 cursor-pointer hover:opacity-80"
                 style={{
                   left: `${getBlockPosition(block.startTime)}%`,
-                  width: `${getBlockWidth(block.duration)}%`,
+                  width: `${getBlockWidth(block.sessionDuration)}%`,
                 }}
                 data-testid={`schedule-block-${block.id}`}
               >
                 <div className="font-medium">{block.name}</div>
-                <div className="opacity-75">{block.samplingRate}Hz</div>
+                <div className="opacity-75">{block.sessionDuration}min</div>
               </div>
             ))}
           </div>
@@ -97,7 +95,7 @@ export default function GlobalSchedule() {
         
         {/* Schedule Details */}
         <div className="mt-4">
-          <h4 className="font-medium mb-2">Schedule Blocks</h4>
+          <h4 className="font-medium mb-2">Schedule Sessions</h4>
           <div className="space-y-2">
             {scheduleBlocks.map((block) => (
               <div
@@ -109,8 +107,13 @@ export default function GlobalSchedule() {
                   <span className="font-mono text-sm">{block.startTime}</span>
                   <span className="font-medium">{block.name}</span>
                   <span className="text-sm text-muted-foreground">
-                    {block.samplingRate}Hz, {block.txPower}dBm, {Math.floor(block.duration / 60)}h {block.duration % 60}m
+                    Session: {block.sessionDuration}min, Interval: {Math.floor(block.sessionInterval / 60)}h {block.sessionInterval % 60}m
                   </span>
+                  {block.startDate && (
+                    <span className="text-sm text-muted-foreground ml-2">
+                      Start: {block.startDate}
+                    </span>
+                  )}
                 </div>
                 <div className="flex space-x-2">
                   <Button variant="ghost" size="sm" data-testid={`button-edit-${block.id}`}>
