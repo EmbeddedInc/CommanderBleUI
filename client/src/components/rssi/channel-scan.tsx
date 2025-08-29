@@ -79,11 +79,11 @@ export default function ChannelScan() {
                 />
                 <Bar 
                   dataKey="interference" 
-                  fill={(entry) => getBarColor(entry.interference)}
+                  fill="hsl(210, 80%, 50%)"
                   shape={(props: any) => (
                     <rect 
                       {...props} 
-                      fill={getBarColor(props.interference)}
+                      fill={getBarColor(props.payload?.interference || 0)}
                     />
                   )}
                 />

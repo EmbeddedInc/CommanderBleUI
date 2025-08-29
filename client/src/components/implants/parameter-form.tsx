@@ -19,10 +19,21 @@ interface ParameterFormProps {
 }
 
 const formSchema = insertImplantSchema.pick({
-  samplingRate: true,
   txPower: true,
   csmaEnabled: true,
   retries: true,
+  batteryLevel: true,
+  ecg1Enabled: true,
+  ecg1SamplingRate: true,
+  ecg2Enabled: true,
+  ecg2SamplingRate: true,
+  pressure1Enabled: true,
+  pressure1SamplingRate: true,
+  pressure2Enabled: true,
+  pressure2SamplingRate: true,
+  temperature1Enabled: true,
+  temperature2Enabled: true,
+  activityEnabled: true,
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -34,10 +45,21 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      samplingRate: 250,
       txPower: -5,
       csmaEnabled: true,
       retries: 3,
+      batteryLevel: 80,
+      ecg1Enabled: true,
+      ecg1SamplingRate: 250,
+      ecg2Enabled: true,
+      ecg2SamplingRate: 250,
+      pressure1Enabled: true,
+      pressure1SamplingRate: 100,
+      pressure2Enabled: true,
+      pressure2SamplingRate: 100,
+      temperature1Enabled: true,
+      temperature2Enabled: true,
+      activityEnabled: true,
     },
   });
 
@@ -65,10 +87,21 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
   useEffect(() => {
     if (implant) {
       form.reset({
-        samplingRate: implant.samplingRate,
         txPower: implant.txPower,
         csmaEnabled: implant.csmaEnabled,
         retries: implant.retries,
+        batteryLevel: implant.batteryLevel,
+        ecg1Enabled: implant.ecg1Enabled,
+        ecg1SamplingRate: implant.ecg1SamplingRate,
+        ecg2Enabled: implant.ecg2Enabled,
+        ecg2SamplingRate: implant.ecg2SamplingRate,
+        pressure1Enabled: implant.pressure1Enabled,
+        pressure1SamplingRate: implant.pressure1SamplingRate,
+        pressure2Enabled: implant.pressure2Enabled,
+        pressure2SamplingRate: implant.pressure2SamplingRate,
+        temperature1Enabled: implant.temperature1Enabled,
+        temperature2Enabled: implant.temperature2Enabled,
+        activityEnabled: implant.activityEnabled,
       });
     }
   }, [implant, form]);
@@ -80,10 +113,21 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
   const onReset = () => {
     if (implant) {
       form.reset({
-        samplingRate: implant.samplingRate,
         txPower: implant.txPower,
         csmaEnabled: implant.csmaEnabled,
         retries: implant.retries,
+        batteryLevel: implant.batteryLevel,
+        ecg1Enabled: implant.ecg1Enabled,
+        ecg1SamplingRate: implant.ecg1SamplingRate,
+        ecg2Enabled: implant.ecg2Enabled,
+        ecg2SamplingRate: implant.ecg2SamplingRate,
+        pressure1Enabled: implant.pressure1Enabled,
+        pressure1SamplingRate: implant.pressure1SamplingRate,
+        pressure2Enabled: implant.pressure2Enabled,
+        pressure2SamplingRate: implant.pressure2SamplingRate,
+        temperature1Enabled: implant.temperature1Enabled,
+        temperature2Enabled: implant.temperature2Enabled,
+        activityEnabled: implant.activityEnabled,
       });
     }
   };
@@ -107,21 +151,37 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
         
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSave)} className="space-y-6">
-            {/* Sampling Configuration */}
+            {/* ECG Sensors */}
             <Card>
               <CardHeader>
-                <CardTitle>Sampling Configuration</CardTitle>
+                <CardTitle>ECG Sensors</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="samplingRate"
+                  name="ecg1Enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>ECG Channel 1</FormLabel>
+                        <div className="text-sm text-muted-foreground">Enable first ECG channel</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-ecg1" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="ecg1SamplingRate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sampling Rate</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value.toString()}>
+                      <FormLabel>ECG1 Sampling Rate</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
                         <FormControl>
-                          <SelectTrigger data-testid="select-sampling-rate">
+                          <SelectTrigger data-testid="select-ecg1-rate">
                             <SelectValue />
                           </SelectTrigger>
                         </FormControl>
@@ -130,10 +190,191 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
                           <SelectItem value="250">250 Hz</SelectItem>
                           <SelectItem value="500">500 Hz</SelectItem>
                           <SelectItem value="1000">1000 Hz</SelectItem>
-                          <SelectItem value="2000">2000 Hz</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="ecg2Enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>ECG Channel 2</FormLabel>
+                        <div className="text-sm text-muted-foreground">Enable second ECG channel</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-ecg2" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="ecg2SamplingRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ECG2 Sampling Rate</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-ecg2-rate">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="125">125 Hz</SelectItem>
+                          <SelectItem value="250">250 Hz</SelectItem>
+                          <SelectItem value="500">500 Hz</SelectItem>
+                          <SelectItem value="1000">1000 Hz</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Pressure Sensors */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Pressure Sensors</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="pressure1Enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Pressure Channel 1</FormLabel>
+                        <div className="text-sm text-muted-foreground">Enable first pressure sensor</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-pressure1" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="pressure1SamplingRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pressure1 Sampling Rate</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-pressure1-rate">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="50">50 Hz</SelectItem>
+                          <SelectItem value="100">100 Hz</SelectItem>
+                          <SelectItem value="200">200 Hz</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="pressure2Enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Pressure Channel 2</FormLabel>
+                        <div className="text-sm text-muted-foreground">Enable second pressure sensor</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-pressure2" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="pressure2SamplingRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Pressure2 Sampling Rate</FormLabel>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-pressure2-rate">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="50">50 Hz</SelectItem>
+                          <SelectItem value="100">100 Hz</SelectItem>
+                          <SelectItem value="200">200 Hz</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </CardContent>
+            </Card>
+
+            {/* Temperature & Activity Sensors */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Temperature & Activity Sensors</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="temperature1Enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Temperature Sensor 1</FormLabel>
+                        <div className="text-sm text-muted-foreground">Enable first temperature sensor (1Hz)</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-temp1" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="temperature2Enabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Temperature Sensor 2</FormLabel>
+                        <div className="text-sm text-muted-foreground">Enable second temperature sensor (1Hz)</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-temp2" />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="activityEnabled"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Activity Sensor</FormLabel>
+                        <div className="text-sm text-muted-foreground">Movement detection (1Hz)</div>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} data-testid="switch-activity" />
+                      </FormControl>
                     </FormItem>
                   )}
                 />
@@ -144,7 +385,7 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Tx Power</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value.toString()}>
+                      <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
                         <FormControl>
                           <SelectTrigger data-testid="select-tx-power">
                             <SelectValue />

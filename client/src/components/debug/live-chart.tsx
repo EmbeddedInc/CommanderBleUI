@@ -71,7 +71,7 @@ export default function LiveChart() {
                   border: "1px solid hsl(220, 10%, 20%)",
                   borderRadius: "0.5rem",
                 }}
-                formatter={(value, name) => [`${value.toFixed(1)}%`, name === 'success' ? 'Success Rate' : 'Failure Rate']}
+                formatter={(value, name) => [`${typeof value === 'number' ? value.toFixed(1) : value}%`, name === 'success' ? 'Success Rate' : 'Failure Rate']}
               />
               <Line 
                 type="monotone" 

@@ -24,10 +24,14 @@ export default function ImplantList({ implants, isLoading, selectedImplant, onIm
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
-      case "online":
+      case "active":
         return "default";
-      case "connecting":
+      case "connected":
         return "secondary";
+      case "advertising":
+        return "outline";
+      case "error":
+        return "destructive";
       case "offline":
         return "destructive";
       default:
@@ -37,10 +41,14 @@ export default function ImplantList({ implants, isLoading, selectedImplant, onIm
 
   const getStatusDotClass = (status: string) => {
     switch (status) {
-      case "online":
+      case "active":
         return "status-online";
-      case "connecting":
+      case "connected":
+        return "status-online";
+      case "advertising":
         return "status-connecting";
+      case "error":
+        return "status-offline";
       case "offline":
         return "status-offline";
       default:
@@ -115,9 +123,11 @@ export default function ImplantList({ implants, isLoading, selectedImplant, onIm
               </Badge>
             </div>
             <div className="text-xs text-muted-foreground space-y-1">
-              <div data-testid={`text-rate-${implant.serialNumber}`}>Rate: {implant.samplingRate} Hz</div>
+              <div data-testid={`text-battery-${implant.serialNumber}`}>
+                Battery: {implant.batteryLevel ? `${implant.batteryLevel}%` : "N/A"}
+              </div>
               <div data-testid={`text-rssi-${implant.serialNumber}`}>
-                RSSI: {implant.rssi ? `${implant.rssi} dBm` : "N/A"}
+                RSSI: {implant.rssi ? `${Math.round(implant.rssi)} dBm` : "N/A"}
               </div>
               <div data-testid={`text-last-seen-${implant.serialNumber}`}>
                 Last: {formatLastSeen(implant.lastSeen)}

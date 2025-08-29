@@ -99,7 +99,7 @@ export default function AccessPointSettings() {
                   <FormLabel>RSSI Threshold</FormLabel>
                   <div className="flex items-center space-x-3">
                     <Slider
-                      value={[field.value]}
+                      value={[field.value || -70]}
                       onValueChange={(value) => field.onChange(value[0])}
                       min={-100}
                       max={-30}
@@ -109,7 +109,7 @@ export default function AccessPointSettings() {
                     />
                     <Input
                       type="number"
-                      value={field.value}
+                      value={field.value || -70}
                       onChange={(e) => field.onChange(parseInt(e.target.value))}
                       className="w-20 text-center"
                       data-testid="input-rssi-threshold"
@@ -127,7 +127,7 @@ export default function AccessPointSettings() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Receiver Gain</FormLabel>
-                  <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value.toString()}>
+                  <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
                     <FormControl>
                       <SelectTrigger data-testid="select-receiver-gain">
                         <SelectValue />
@@ -151,7 +151,7 @@ export default function AccessPointSettings() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Transmit Power</FormLabel>
-                  <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value.toString()}>
+                  <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString() || ""}>
                     <FormControl>
                       <SelectTrigger data-testid="select-tx-power">
                         <SelectValue />

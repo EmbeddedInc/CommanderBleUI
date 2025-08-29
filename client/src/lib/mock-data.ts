@@ -2,47 +2,37 @@
 import { type Implant, type SystemMetrics, type RssiMeasurement } from "@shared/schema";
 
 export function generateMockImplants(): Implant[] {
-  return [
-    {
-      id: "imp-001",
-      serialNumber: "IMP-001",
-      name: "Neural Interface 1",
-      status: "online",
-      samplingRate: 250,
+  const statuses = ["active", "connected", "advertising", "error", "active", "connected", "advertising", "active"];
+  const implants: Implant[] = [];
+  
+  for (let i = 1; i <= 8; i++) {
+    implants.push({
+      id: `imp-00${i}`,
+      serialNumber: `IMP-00${i}`,
+      name: `Neural Interface ${i}`,
+      status: statuses[i - 1],
+      batteryLevel: Math.floor(20 + Math.random() * 80),
       txPower: -5,
       csmaEnabled: true,
       retries: 3,
-      rssi: -45,
-      lastSeen: new Date(),
+      rssi: -30 - Math.random() * 40,
+      lastSeen: new Date(Date.now() - Math.random() * 60000),
       createdAt: new Date(),
-    },
-    {
-      id: "imp-002", 
-      serialNumber: "IMP-002",
-      name: "Neural Interface 2",
-      status: "connecting",
-      samplingRate: 500,
-      txPower: -10,
-      csmaEnabled: true,
-      retries: 3,
-      rssi: -52,
-      lastSeen: new Date(Date.now() - 15000),
-      createdAt: new Date(),
-    },
-    {
-      id: "imp-003",
-      serialNumber: "IMP-003", 
-      name: "Neural Interface 3",
-      status: "online",
-      samplingRate: 1000,
-      txPower: -5,
-      csmaEnabled: true,
-      retries: 3,
-      rssi: -38,
-      lastSeen: new Date(Date.now() - 1000),
-      createdAt: new Date(),
-    },
-  ];
+      ecg1Enabled: true,
+      ecg1SamplingRate: 250,
+      ecg2Enabled: i % 2 === 0,
+      ecg2SamplingRate: 250,
+      pressure1Enabled: true,
+      pressure1SamplingRate: 100,
+      pressure2Enabled: i % 3 === 0,
+      pressure2SamplingRate: 100,
+      temperature1Enabled: true,
+      temperature2Enabled: true,
+      activityEnabled: true,
+    });
+  }
+  
+  return implants;
 }
 
 export function generateMockSystemMetrics(count: number = 60): SystemMetrics[] {

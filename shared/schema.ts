@@ -7,14 +7,26 @@ export const implants = pgTable("implants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   serialNumber: text("serial_number").notNull().unique(),
   name: text("name"),
-  status: text("status").notNull().default("offline"), // online, offline, connecting
-  samplingRate: integer("sampling_rate").notNull().default(250),
+  status: text("status").notNull().default("offline"), // advertising, connected, active, error, offline
+  batteryLevel: integer("battery_level"), // 0-100 percentage
   txPower: integer("tx_power").notNull().default(-5),
   csmaEnabled: boolean("csma_enabled").notNull().default(true),
   retries: integer("retries").notNull().default(3),
   rssi: real("rssi"),
   lastSeen: timestamp("last_seen"),
   createdAt: timestamp("created_at").default(sql`now()`),
+  // Sensor configurations
+  ecg1Enabled: boolean("ecg1_enabled").notNull().default(true),
+  ecg1SamplingRate: integer("ecg1_sampling_rate").notNull().default(250),
+  ecg2Enabled: boolean("ecg2_enabled").notNull().default(true),
+  ecg2SamplingRate: integer("ecg2_sampling_rate").notNull().default(250),
+  pressure1Enabled: boolean("pressure1_enabled").notNull().default(true),
+  pressure1SamplingRate: integer("pressure1_sampling_rate").notNull().default(100),
+  pressure2Enabled: boolean("pressure2_enabled").notNull().default(true),
+  pressure2SamplingRate: integer("pressure2_sampling_rate").notNull().default(100),
+  temperature1Enabled: boolean("temperature1_enabled").notNull().default(true),
+  temperature2Enabled: boolean("temperature2_enabled").notNull().default(true),
+  activityEnabled: boolean("activity_enabled").notNull().default(true),
 });
 
 export const schedules = pgTable("schedules", {

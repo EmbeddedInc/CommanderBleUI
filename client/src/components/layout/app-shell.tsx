@@ -83,7 +83,7 @@ export default function AppShell({ children }: AppShellProps) {
             </div>
             <div className="flex items-center space-x-2 mt-1" data-testid="status-implants">
               <div className="status-online w-2 h-2 rounded-full"></div>
-              <span className="text-sm">3 Implants Active</span>
+              <span className="text-sm">8 Implants Connected</span>
             </div>
           </div>
         </nav>

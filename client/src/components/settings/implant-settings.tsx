@@ -47,6 +47,21 @@ export default function ImplantSettings() {
             </SelectContent>
           </Select>
         </div>
+        
+        <div>
+          <Label>Default Battery Alert Level</Label>
+          <Input 
+            type="number" 
+            defaultValue={20} 
+            min={5} 
+            max={50} 
+            className="mt-2"
+            data-testid="input-battery-alert"
+          />
+          <div className="text-sm text-muted-foreground mt-1">
+            Alert when battery drops below this percentage
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

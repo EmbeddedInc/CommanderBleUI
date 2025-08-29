@@ -42,52 +42,40 @@ export class MemStorage implements IStorage {
   }
 
   private initializeMockData() {
-    // Initialize with some sample implants
-    const implant1: Implant = {
-      id: "imp-001",
-      serialNumber: "IMP-001",
-      name: "Neural Interface 1",
-      status: "online",
-      samplingRate: 250,
-      txPower: -5,
-      csmaEnabled: true,
-      retries: 3,
-      rssi: -45,
-      lastSeen: new Date(),
-      createdAt: new Date(),
-    };
-
-    const implant2: Implant = {
-      id: "imp-002",
-      serialNumber: "IMP-002",
-      name: "Neural Interface 2",
-      status: "connecting",
-      samplingRate: 500,
-      txPower: -10,
-      csmaEnabled: true,
-      retries: 3,
-      rssi: -52,
-      lastSeen: new Date(Date.now() - 15000),
-      createdAt: new Date(),
-    };
-
-    const implant3: Implant = {
-      id: "imp-003",
-      serialNumber: "IMP-003",
-      name: "Neural Interface 3",
-      status: "online",
-      samplingRate: 1000,
-      txPower: -5,
-      csmaEnabled: true,
-      retries: 3,
-      rssi: -38,
-      lastSeen: new Date(Date.now() - 1000),
-      createdAt: new Date(),
-    };
-
-    this.implants.set(implant1.id, implant1);
-    this.implants.set(implant2.id, implant2);
-    this.implants.set(implant3.id, implant3);
+    // Initialize with 8 sample implants with new status states and battery levels
+    const statuses = ["active", "connected", "advertising", "error", "active", "connected", "advertising", "active"];
+    
+    for (let i = 1; i <= 8; i++) {
+      const implant: Implant = {
+        id: `imp-00${i}`,
+        serialNumber: `IMP-00${i}`,
+        name: `Neural Interface ${i}`,
+        status: statuses[i - 1],
+        batteryLevel: Math.floor(20 + Math.random() * 80), // 20-100%
+        txPower: -5,
+        csmaEnabled: true,
+        retries: 3,
+        rssi: -30 - Math.random() * 40, // -30 to -70 dBm
+        lastSeen: new Date(Date.now() - Math.random() * 60000), // within last minute
+        createdAt: new Date(),
+        // ECG sensors
+        ecg1Enabled: true,
+        ecg1SamplingRate: 250,
+        ecg2Enabled: i % 2 === 0, // Enable ECG2 on even numbered implants
+        ecg2SamplingRate: 250,
+        // Pressure sensors
+        pressure1Enabled: true,
+        pressure1SamplingRate: 100,
+        pressure2Enabled: i % 3 === 0, // Enable pressure2 on every 3rd implant
+        pressure2SamplingRate: 100,
+        // Temperature sensors (always 1Hz)
+        temperature1Enabled: true,
+        temperature2Enabled: true,
+        // Activity sensor
+        activityEnabled: true,
+      };
+      this.implants.set(implant.id, implant);
+    }
 
     // Initialize access point settings
     this.accessPointSettings = {
@@ -111,9 +99,28 @@ export class MemStorage implements IStorage {
   async createImplant(insertImplant: InsertImplant): Promise<Implant> {
     const id = randomUUID();
     const implant: Implant = {
-      ...insertImplant,
       id,
+      serialNumber: insertImplant.serialNumber,
+      name: insertImplant.name ?? null,
+      status: insertImplant.status ?? "offline",
+      batteryLevel: insertImplant.batteryLevel ?? null,
+      txPower: insertImplant.txPower ?? -5,
+      csmaEnabled: insertImplant.csmaEnabled ?? true,
+      retries: insertImplant.retries ?? 3,
+      rssi: insertImplant.rssi ?? null,
+      lastSeen: insertImplant.lastSeen ?? null,
       createdAt: new Date(),
+      ecg1Enabled: insertImplant.ecg1Enabled ?? true,
+      ecg1SamplingRate: insertImplant.ecg1SamplingRate ?? 250,
+      ecg2Enabled: insertImplant.ecg2Enabled ?? true,
+      ecg2SamplingRate: insertImplant.ecg2SamplingRate ?? 250,
+      pressure1Enabled: insertImplant.pressure1Enabled ?? true,
+      pressure1SamplingRate: insertImplant.pressure1SamplingRate ?? 100,
+      pressure2Enabled: insertImplant.pressure2Enabled ?? true,
+      pressure2SamplingRate: insertImplant.pressure2SamplingRate ?? 100,
+      temperature1Enabled: insertImplant.temperature1Enabled ?? true,
+      temperature2Enabled: insertImplant.temperature2Enabled ?? true,
+      activityEnabled: insertImplant.activityEnabled ?? true,
     };
     this.implants.set(id, implant);
     return implant;
@@ -148,8 +155,12 @@ export class MemStorage implements IStorage {
   async createSchedule(insertSchedule: InsertSchedule): Promise<Schedule> {
     const id = randomUUID();
     const schedule: Schedule = {
-      ...insertSchedule,
       id,
+      name: insertSchedule.name,
+      type: insertSchedule.type,
+      implantId: insertSchedule.implantId ?? null,
+      blocks: insertSchedule.blocks ?? [],
+      isActive: insertSchedule.isActive ?? false,
       createdAt: new Date(),
     };
     this.schedules.set(id, schedule);
@@ -175,9 +186,21 @@ export class MemStorage implements IStorage {
   }
 
   async updateAccessPointSettings(settings: InsertAccessPointSettings): Promise<AccessPointSettings> {
+    if (!this.accessPointSettings) {
+      this.accessPointSettings = {
+        id: randomUUID(),
+        rssiThreshold: -70,
+        receiverGain: 20,
+        txPower: -5,
+        updatedAt: new Date(),
+      };
+    }
+    
     this.accessPointSettings = {
-      id: this.accessPointSettings?.id || randomUUID(),
-      ...settings,
+      id: this.accessPointSettings.id,
+      rssiThreshold: settings.rssiThreshold ?? -70,
+      receiverGain: settings.receiverGain ?? 20,
+      txPower: settings.txPower ?? -5,
       updatedAt: new Date(),
     };
     return this.accessPointSettings;
@@ -214,7 +237,9 @@ export class MemStorage implements IStorage {
   async createRssiMeasurement(insertMeasurement: InsertRssiMeasurement): Promise<RssiMeasurement> {
     const measurement: RssiMeasurement = {
       id: randomUUID(),
-      ...insertMeasurement,
+      implantId: insertMeasurement.implantId,
+      rssi: insertMeasurement.rssi,
+      channel: insertMeasurement.channel ?? null,
       timestamp: new Date(),
     };
     this.rssiMeasurements.push(measurement);
