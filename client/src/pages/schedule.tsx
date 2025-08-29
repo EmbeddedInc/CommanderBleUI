@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import GlobalSchedule from "@/components/schedule/global-schedule";
 import PerImplantSchedule from "@/components/schedule/per-implant-schedule";
+import CompactSchedule from "@/components/schedule/compact-schedule";
 
 export default function Schedule() {
   const [activeTab, setActiveTab] = useState("global");
@@ -17,7 +18,10 @@ export default function Schedule() {
         </TabsList>
         
         <TabsContent value="global" className="mt-6">
-          <GlobalSchedule />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <GlobalSchedule />
+            <CompactSchedule />
+          </div>
         </TabsContent>
         
         <TabsContent value="per-implant" className="mt-6">
