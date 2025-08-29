@@ -10,10 +10,12 @@ interface ImplantListProps {
   implants: Implant[];
   isLoading: boolean;
   selectedImplants: Implant[];
+  viewingImplant: Implant | null;
   onImplantToggle: (implant: Implant) => void;
+  onCheckboxToggle: (implant: Implant) => void;
 }
 
-export default function ImplantList({ implants, isLoading, selectedImplants, onImplantToggle }: ImplantListProps) {
+export default function ImplantList({ implants, isLoading, selectedImplants, viewingImplant, onImplantToggle, onCheckboxToggle }: ImplantListProps) {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredImplants = implants
@@ -102,21 +104,23 @@ export default function ImplantList({ implants, isLoading, selectedImplants, onI
           <tbody>
             {filteredImplants.map((implant) => {
               const isSelected = selectedImplants.some(selected => selected.id === implant.id);
+              const isViewing = viewingImplant?.id === implant.id;
               
               return (
                 <tr
                   key={implant.id}
                   className={cn(
                     "border-b border-border cursor-pointer hover:bg-accent/50 transition-colors",
-                    isSelected && "bg-primary/10"
+                    isSelected && "bg-primary/10",
+                    isViewing && "bg-primary/20 border-primary"
                   )}
                   onClick={() => onImplantToggle(implant)}
                   data-testid={`row-implant-${implant.serialNumber}`}
                 >
-                  <td className="p-2">
+                  <td className="p-2" onClick={(e) => e.stopPropagation()}>
                     <Checkbox
                       checked={isSelected}
-                      onCheckedChange={() => onImplantToggle(implant)}
+                      onCheckedChange={() => onCheckboxToggle(implant)}
                       data-testid={`checkbox-${implant.serialNumber}`}
                     />
                   </td>

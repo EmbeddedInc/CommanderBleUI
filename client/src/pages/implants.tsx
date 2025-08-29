@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function Implants() {
   const [selectedImplants, setSelectedImplants] = useState<Implant[]>([]);
+  const [viewingImplant, setViewingImplant] = useState<Implant | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -37,8 +38,30 @@ export default function Implants() {
     const isCurrentlySelected = selectedImplants.some(selected => selected.id === implant.id);
     
     if (isCurrentlySelected) {
+      // If already selected, show in parameter view
+      setViewingImplant(implant);
+    } else {
+      // Select and connect
+      setSelectedImplants(prev => [...prev, implant]);
+      if (implant.status === "advertising") {
+        await connectMutation.mutateAsync(implant.id);
+        toast({
+          title: "Implant Connected",
+          description: `${implant.serialNumber} is now connected`,
+        });
+      }
+    }
+  };
+
+  const handleCheckboxToggle = async (implant: Implant) => {
+    const isCurrentlySelected = selectedImplants.some(selected => selected.id === implant.id);
+    
+    if (isCurrentlySelected) {
       // Deselect and disconnect
       setSelectedImplants(prev => prev.filter(selected => selected.id !== implant.id));
+      if (viewingImplant?.id === implant.id) {
+        setViewingImplant(null);
+      }
       if (implant.status === "connected" || implant.status === "active") {
         await disconnectMutation.mutateAsync(implant.id);
         toast({
@@ -68,13 +91,15 @@ export default function Implants() {
             implants={implants || []}
             isLoading={isLoading}
             selectedImplants={selectedImplants}
+            viewingImplant={viewingImplant}
             onImplantToggle={handleImplantToggle}
+            onCheckboxToggle={handleCheckboxToggle}
           />
         </div>
 
         {/* Right Panel: Parameters */}
         <div className="flex-1">
-          <ParameterForm implants={selectedImplants} />
+          <ParameterForm implants={viewingImplant ? [viewingImplant] : []} />
         </div>
       </div>
     </div>

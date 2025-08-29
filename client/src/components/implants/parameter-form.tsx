@@ -227,7 +227,7 @@ export default function ParameterForm({ implants }: ParameterFormProps) {
         <div className="space-y-2">
           <h3 className="text-xs font-medium">Selected Units:</h3>
           {implants.map((implant) => (
-            <div key={implant.id} className="flex items-center justify-between p-2 bg-muted/50 rounded text-xs">
+            <div key={`selected-${implant.id}`} className="flex items-center justify-between p-2 bg-muted/50 rounded text-xs">
               <span className="font-mono">{implant.serialNumber}</span>
               <span className="capitalize">{implant.status}</span>
             </div>
