@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 
 interface ParameterFormProps {
-  implant: Implant | null;
+  implants: Implant[];
 }
 
 const formSchema = insertImplantSchema.pick({
@@ -116,7 +116,7 @@ const sensorConfigs: SensorConfig[] = [
   },
 ];
 
-export default function ParameterForm({ implant }: ParameterFormProps) {
+export default function ParameterForm({ implants }: ParameterFormProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -140,9 +140,8 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: FormData) => {
-      if (!implant) throw new Error("No implant selected");
-      return apiRequest("PATCH", `/api/implants/${implant.id}`, data);
+    mutationFn: async ({ implantId, data }: { implantId: string; data: FormData }) => {
+      return apiRequest("PATCH", `/api/implants/${implantId}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/implants"] });
@@ -161,7 +160,8 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
   });
 
   useEffect(() => {
-    if (implant) {
+    if (implants.length === 1) {
+      const implant = implants[0];
       form.reset({
         txPower: implant.txPower,
         batteryLevel: implant.batteryLevel,
@@ -178,14 +178,17 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
         activityEnabled: implant.activityEnabled,
       });
     }
-  }, [implant, form]);
+  }, [implants, form]);
 
   const onSave = async (data: FormData) => {
-    await updateMutation.mutateAsync(data);
+    if (implants.length === 1) {
+      await updateMutation.mutateAsync({ implantId: implants[0].id, data });
+    }
   };
 
   const onReset = () => {
-    if (implant) {
+    if (implants.length === 1) {
+      const implant = implants[0];
       form.reset({
         txPower: implant.txPower,
         batteryLevel: implant.batteryLevel,
@@ -204,11 +207,31 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
     }
   };
 
-  if (!implant) {
+  if (implants.length === 0) {
     return (
       <div className="p-6 flex items-center justify-center h-full">
         <div className="text-center text-muted-foreground">
-          <p className="text-sm">Select an implant unit from the list to configure its sensors</p>
+          <p className="text-sm">Select implant units from the list to configure sensors</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (implants.length > 1) {
+    return (
+      <div className="p-6">
+        <div className="text-center text-muted-foreground mb-6">
+          <h2 className="text-sm font-semibold mb-2">Multiple Units Selected ({implants.length})</h2>
+          <p className="text-xs">Multi-unit configuration is not yet supported. Select a single unit to configure its sensors.</p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-xs font-medium">Selected Units:</h3>
+          {implants.map((implant) => (
+            <div key={implant.id} className="flex items-center justify-between p-2 bg-muted/50 rounded text-xs">
+              <span className="font-mono">{implant.serialNumber}</span>
+              <span className="capitalize">{implant.status}</span>
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -219,9 +242,9 @@ export default function ParameterForm({ implant }: ParameterFormProps) {
       {/* Unit Info Header */}
       <div className="mb-4">
         <h2 className="text-sm font-semibold" data-testid="title-unit-sensors">
-          Unit Sensors - {implant.serialNumber}
+          Unit Sensors - {implants[0].serialNumber}
         </h2>
-        <p className="text-xs text-muted-foreground">Unit ID: {implant.serialNumber}</p>
+        <p className="text-xs text-muted-foreground">Unit ID: {implants[0].serialNumber}</p>
       </div>
 
       <Form {...form}>

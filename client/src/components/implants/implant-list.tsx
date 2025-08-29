@@ -9,17 +9,23 @@ import { useState } from "react";
 interface ImplantListProps {
   implants: Implant[];
   isLoading: boolean;
-  selectedImplant: Implant | null;
-  onImplantSelect: (implant: Implant) => void;
+  selectedImplants: Implant[];
+  onImplantToggle: (implant: Implant) => void;
 }
 
-export default function ImplantList({ implants, isLoading, selectedImplant, onImplantSelect }: ImplantListProps) {
+export default function ImplantList({ implants, isLoading, selectedImplants, onImplantToggle }: ImplantListProps) {
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredImplants = implants.filter(implant =>
-    implant.serialNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    implant.name?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredImplants = implants
+    .filter(implant =>
+      implant.serialNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      implant.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .sort((a, b) => {
+      // Sort: connected/active first, then advertising at bottom
+      const statusOrder = { active: 0, connected: 1, error: 2, offline: 3, advertising: 4 };
+      return (statusOrder[a.status as keyof typeof statusOrder] || 5) - (statusOrder[b.status as keyof typeof statusOrder] || 5);
+    });
 
   const getStatusDotClass = (status: string) => {
     switch (status) {
@@ -86,7 +92,6 @@ export default function ImplantList({ implants, isLoading, selectedImplant, onIm
           <thead className="bg-muted/50">
             <tr className="border-b border-border">
               <th className="w-12 p-2 text-left font-medium">Selected</th>
-              <th className="w-12 p-2 text-left font-medium">Unit</th>
               <th className="p-2 text-left font-medium">Unit ID</th>
               <th className="p-2 text-left font-medium">Status</th>
               <th className="w-16 p-2 text-left font-medium">Battery</th>
@@ -95,24 +100,26 @@ export default function ImplantList({ implants, isLoading, selectedImplant, onIm
             </tr>
           </thead>
           <tbody>
-            {filteredImplants.map((implant, index) => (
-              <tr
-                key={implant.id}
-                className={cn(
-                  "border-b border-border cursor-pointer hover:bg-accent/50 transition-colors",
-                  selectedImplant?.id === implant.id && "bg-primary/10"
-                )}
-                onClick={() => onImplantSelect(implant)}
-                data-testid={`row-implant-${implant.serialNumber}`}
-              >
-                <td className="p-2">
-                  <Checkbox
-                    checked={selectedImplant?.id === implant.id}
-                    onCheckedChange={() => {}}
-                    data-testid={`checkbox-${implant.serialNumber}`}
-                  />
-                </td>
-                <td className="p-2 font-medium text-center">{index + 1}</td>
+            {filteredImplants.map((implant) => {
+              const isSelected = selectedImplants.some(selected => selected.id === implant.id);
+              
+              return (
+                <tr
+                  key={implant.id}
+                  className={cn(
+                    "border-b border-border cursor-pointer hover:bg-accent/50 transition-colors",
+                    isSelected && "bg-primary/10"
+                  )}
+                  onClick={() => onImplantToggle(implant)}
+                  data-testid={`row-implant-${implant.serialNumber}`}
+                >
+                  <td className="p-2">
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => onImplantToggle(implant)}
+                      data-testid={`checkbox-${implant.serialNumber}`}
+                    />
+                  </td>
                 <td className="p-2 font-mono" data-testid={`text-serial-${implant.serialNumber}`}>
                   {implant.serialNumber}
                 </td>
@@ -136,9 +143,10 @@ export default function ImplantList({ implants, isLoading, selectedImplant, onIm
                 </td>
                 <td className="p-2 text-muted-foreground">
                   {formatLastSeen(implant.lastSeen)}
-                </td>
-              </tr>
-            ))}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         

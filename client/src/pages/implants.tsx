@@ -1,18 +1,62 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { type Implant } from "@shared/schema";
 import ImplantList from "@/components/implants/implant-list";
 import ParameterForm from "@/components/implants/parameter-form";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Implants() {
-  const [selectedImplant, setSelectedImplant] = useState<Implant | null>(null);
+  const [selectedImplants, setSelectedImplants] = useState<Implant[]>([]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: implants, isLoading } = useQuery<Implant[]>({
     queryKey: ["/api/implants"],
   });
 
-  const handleImplantSelect = (implant: Implant) => {
-    setSelectedImplant(implant);
+  const connectMutation = useMutation({
+    mutationFn: async (implantId: string) => {
+      return apiRequest("PATCH", `/api/implants/${implantId}`, { status: "connected" });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/implants"] });
+    },
+  });
+
+  const disconnectMutation = useMutation({
+    mutationFn: async (implantId: string) => {
+      return apiRequest("PATCH", `/api/implants/${implantId}`, { status: "advertising" });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/implants"] });
+    },
+  });
+
+  const handleImplantToggle = async (implant: Implant) => {
+    const isCurrentlySelected = selectedImplants.some(selected => selected.id === implant.id);
+    
+    if (isCurrentlySelected) {
+      // Deselect and disconnect
+      setSelectedImplants(prev => prev.filter(selected => selected.id !== implant.id));
+      if (implant.status === "connected" || implant.status === "active") {
+        await disconnectMutation.mutateAsync(implant.id);
+        toast({
+          title: "Implant Disconnected",
+          description: `${implant.serialNumber} has been disconnected`,
+        });
+      }
+    } else {
+      // Select and connect
+      setSelectedImplants(prev => [...prev, implant]);
+      if (implant.status === "advertising") {
+        await connectMutation.mutateAsync(implant.id);
+        toast({
+          title: "Implant Connected",
+          description: `${implant.serialNumber} is now connected`,
+        });
+      }
+    }
   };
 
   return (
@@ -23,14 +67,14 @@ export default function Implants() {
           <ImplantList
             implants={implants || []}
             isLoading={isLoading}
-            selectedImplant={selectedImplant}
-            onImplantSelect={handleImplantSelect}
+            selectedImplants={selectedImplants}
+            onImplantToggle={handleImplantToggle}
           />
         </div>
 
         {/* Right Panel: Parameters */}
         <div className="flex-1">
-          <ParameterForm implant={selectedImplant} />
+          <ParameterForm implants={selectedImplants} />
         </div>
       </div>
     </div>
