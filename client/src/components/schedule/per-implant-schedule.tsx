@@ -13,6 +13,7 @@ interface ScheduleStep {
   power: number;
   sessionDuration: string;
   sessionInterval: string;
+  repeats: number;
 }
 
 export default function PerImplantSchedule() {
@@ -30,6 +31,7 @@ export default function PerImplantSchedule() {
       power: -5,
       sessionDuration: "2h",
       sessionInterval: "30min",
+      repeats: 4,
     },
     {
       id: "2",
@@ -37,6 +39,7 @@ export default function PerImplantSchedule() {
       power: -10,
       sessionDuration: "1h",
       sessionInterval: "15min",
+      repeats: 8,
     },
   ] : [];
 
@@ -81,6 +84,7 @@ export default function PerImplantSchedule() {
                     <TableHead data-testid="header-power">Power</TableHead>
                     <TableHead data-testid="header-session-duration">Session Duration</TableHead>
                     <TableHead data-testid="header-session-interval">Session Interval</TableHead>
+                    <TableHead data-testid="header-repeats">Repeats</TableHead>
                     <TableHead data-testid="header-actions">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -91,6 +95,7 @@ export default function PerImplantSchedule() {
                       <TableCell>{step.power} dBm</TableCell>
                       <TableCell>{step.sessionDuration}</TableCell>
                       <TableCell>{step.sessionInterval}</TableCell>
+                      <TableCell>{step.repeats}x</TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
                           <Button variant="ghost" size="sm" data-testid={`button-edit-step-${step.id}`}>
@@ -106,7 +111,7 @@ export default function PerImplantSchedule() {
                   
                   {scheduleSteps.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground" data-testid="text-no-schedule-steps">
+                      <TableCell colSpan={6} className="text-center text-muted-foreground" data-testid="text-no-schedule-steps">
                         No schedule steps configured
                       </TableCell>
                     </TableRow>
