@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 interface ScheduleStep {
   id: string;
   time: string;
-  rate: number;
   power: number;
-  duration: string;
+  sessionDuration: string;
+  sessionInterval: string;
 }
 
 export default function PerImplantSchedule() {
@@ -27,16 +27,16 @@ export default function PerImplantSchedule() {
     {
       id: "1",
       time: "08:00",
-      rate: 250,
       power: -5,
-      duration: "2h",
+      sessionDuration: "2h",
+      sessionInterval: "30min",
     },
     {
       id: "2",
       time: "10:00",
-      rate: 125,
       power: -10,
-      duration: "6h",
+      sessionDuration: "1h",
+      sessionInterval: "15min",
     },
   ] : [];
 
@@ -78,9 +78,9 @@ export default function PerImplantSchedule() {
                 <TableHeader>
                   <TableRow>
                     <TableHead data-testid="header-time">Time</TableHead>
-                    <TableHead data-testid="header-rate">Rate</TableHead>
                     <TableHead data-testid="header-power">Power</TableHead>
-                    <TableHead data-testid="header-duration">Duration</TableHead>
+                    <TableHead data-testid="header-session-duration">Session Duration</TableHead>
+                    <TableHead data-testid="header-session-interval">Session Interval</TableHead>
                     <TableHead data-testid="header-actions">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -88,9 +88,9 @@ export default function PerImplantSchedule() {
                   {scheduleSteps.map((step) => (
                     <TableRow key={step.id} data-testid={`row-schedule-step-${step.id}`}>
                       <TableCell className="font-mono">{step.time}</TableCell>
-                      <TableCell>{step.rate} Hz</TableCell>
                       <TableCell>{step.power} dBm</TableCell>
-                      <TableCell>{step.duration}</TableCell>
+                      <TableCell>{step.sessionDuration}</TableCell>
+                      <TableCell>{step.sessionInterval}</TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
                           <Button variant="ghost" size="sm" data-testid={`button-edit-step-${step.id}`}>
